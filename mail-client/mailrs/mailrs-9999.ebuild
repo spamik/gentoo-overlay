@@ -30,7 +30,12 @@ APP_ID="dev.mailrs.App"
 
 src_unpack() {
 	git-r3_src_unpack
+	# cargo.eclass (2026-11) no longer enters ${S} itself before running
+	# `cargo fetch`/`cargo vendor`, so they would run in ${WORKDIR} and fail
+	# with "could not find Cargo.toml".
+	pushd "${S}" > /dev/null || die
 	cargo_live_src_unpack
+	popd > /dev/null || die
 }
 
 src_install() {
